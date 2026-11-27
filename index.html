@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>Mr / Omar Abd Al Hady — Circular Motion Lab</title>
+<style>
+/* ============================================================
+   MANGA-PANEL PHYSICS WORKSHEET
+   ink #0d1117 · paper #f4ece0 · cyan #00e5ff · violet #7c4dff
+   ============================================================ */
+:root{
+  --ink:#0d1117;
+  --ink2:#141824;
+  --paper:#f4ece0;
+  --card:#fffaf3;
+  --cyan:#00e5ff;
+  --violet:#7c4dff;
+  --rose:#ff4d6d;
+  --amber:#ffb020;
+  --green:#16b364;
+  --line:#0d1117;
+  --muted:#6b6152;
+}
+*{box-sizing:border-box;}
+html,body{
+  margin:0;padding:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Segoe UI",Roboto,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  background-image:
+    linear-gradient(rgba(13,17,23,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(13,17,23,.045) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+h1,h2,h3,h4{margin:0;}
+button{font-family:inherit;}
+a{color:inherit;}
+
+/* ---------- TOP BAR : the cover of the tankōbon ---------- */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px clamp(12px,2.2vw,28px);
+  background:var(--ink);
+  border-bottom:5px solid var(--ink);
+  box-shadow:0 6px 0 var(--violet);
+}
+.brandwrap{display:flex;align-items:center;gap:16px;min-width:0;}
+.glyph{
+  flex:0 0 auto;
+  width:clamp(46px,5.2vw,66px);height:clamp(46px,5.2vw,66px);
+  border:3px solid var(--cyan);border-radius:12px;
+  display:grid;place-items:center;
+  background:linear-gradient(150deg,#1b2340,#0d1117);
+  box-shadow:4px 4px 0 var(--violet);
+}
+.glyph svg{width:70%;height:70%;display:block;}
+.brandtxt{min-width:0;}
+.mr-chip{
+  display:inline-block;
+  font-family:Anton,Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif;
+  font-size:clamp(.72rem,1.2vw,.95rem);
+  letter-spacing:.18em;
+  color:var(--ink);
+  background:var(--cyan);
+  border:2.5px solid var(--ink);
+  padding:1px 9px 2px;border-radius:6px;
+  vertical-align:middle;margin-right:8px;
+  transform:translateY(-3px);
+}
+.logo{
+  font-family:Anton,Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif;
+  font-size:clamp(1.35rem,3.3vw,2.75rem);
+  line-height:.98;
+  letter-spacing:.012em;
+  text-transform:uppercase;
+  color:#fffaf3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:3px 3px 0 var(--violet),6px 6px 0 rgba(0,229,255,.28);
+}
+.tagline{
+  margin-top:5px;
+  font-size:clamp(.62rem,1.05vw,.82rem);
+  letter-spacing:.24em;text-transform:uppercase;
+  color:#8fa4c4;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.top-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+.phone{
+  display:flex;align-items:center;gap:8px;
+  text-decoration:none;
+  background:var(--violet);color:#fff;
+  border:3px solid var(--cyan);border-radius:12px;
+  padding:9px 14px;
+  font-family:Anton,Impact,"Haettenschweiler",sans-serif;
+  font-size:clamp(.95rem,1.7vw,1.28rem);
+  letter-spacing:.06em;
+  box-shadow:4px 4px 0 rgba(0,229,255,.35);
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+.phone:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(0,229,255,.35);}
+.phone small{font-family:"Segoe UI",sans-serif;font-size:.58em;letter-spacing:.18em;opacity:.85;}
+.btn{
+  cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:3px solid var(--ink);border-radius:12px;
+  background:var(--card);color:var(--ink);
+  padding:10px 15px;
+  font-weight:800;font-size:clamp(.76rem,1.25vw,.92rem);
+  letter-spacing:.08em;text-transform:uppercase;
+  box-shadow:4px 4px 0 var(--ink);
+  transition:transform .1s ease,box-shadow .1s ease,background .18s ease,color .18s ease;
+  min-height:46px;
+}
+.btn:hover{background:#fff;}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);}
+.btn.on{background:var(--cyan);color:var(--ink);}
+.btn.dark{background:var(--ink2);color:#fffaf3;border-color:var(--cyan);box-shadow:4px 4px 0 var(--violet);}
+.btn.dark.on{background:var(--violet);border-color:var(--cyan);}
+.btn svg{width:19px;height:19px;flex:0 0 auto;}
+.top-actions .btn{background:var(--cyan);}
+
+/* ---------- LAYOUT : worksheet + dark gate panel ---------- */
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(330px,.92fr);
+  gap:clamp(14px,1.7vw,24px);
+  padding:clamp(14px,1.9vw,26px) clamp(12px,2.2vw,28px) 28px;
+  align-items:start;
+  max-width:1780px;margin:0 auto;
+}
+.stagecol{min-width:0;}
+.panelcol{min-width:0;display:flex;flex-direction:column;gap:clamp(12px,1.5vw,18px);}
+
+.card{
+  background:var(--card);
+  border:3.5px solid var(--ink);
+  border-radius:18px;
+  box-shadow:7px 7px 0 var(--ink);
+}
+.card-h{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 15px 9px;
+  border-bottom:3px solid var(--ink);
+}
+.card-h h2{
+  font-family:Anton,Impact,"Haettenschweiler",sans-serif;
+  font-size:clamp(.98rem,1.7vw,1.22rem);
+  letter-spacing:.13em;text-transform:uppercase;
+}
+.kicker{
+  font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;
+  font-weight:800;color:var(--muted);
+}
+.tag{
+  margin-left:auto;
+  font-size:.63rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;
+  background:var(--ink);color:var(--cyan);
+  padding:4px 9px;border-radius:999px;
+}
+
+/* ---------- STAGE ---------- */
+.stage{
+  position:relative;
+  border:4px solid var(--ink);
+  border-radius:22px;
+  overflow:hidden;
+  background:radial-gradient(115% 105% at 50% -8%,#222c52 0%,#141824 48%,#0a0d14 100%);
+  box-shadow:9px 9px 0 var(--ink);
+  height:clamp(330px,55vh,660px);
+  touch-action:none;
+}
+#sim{display:block;width:100%;height:100%;touch-action:none;}
+.hud{
+  position:absolute;inset:0;pointer-events:none;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:clamp(10px,1.5vw,18px);
+  padding-bottom:clamp(52px,5.4vw,72px);
+}
+.hud-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+.hud-mode{
+  font-family:Anton,Impact,"Haettenschweiler",sans-serif;
+  font-size:clamp(1.05rem,2.4vw,1.95rem);
+  letter-spacing:.06em;text-transform:uppercase;
+  color:#fffaf3;
+  text-shadow:3px 3px 0 var(--violet),0 0 22px rgba(0,229,255,.5);
+}
+.hud-sub{
+  margin-top:3px;font-size:clamp(.62rem,1.15vw,.82rem);
+  letter-spacing:.17em;text-transform:uppercase;font-weight:700;color:#7fd8ee;
+}
+.hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+.livechip{
+  background:rgba(13,17,23,.72);
+  border:2.5px solid var(--cyan);
+  border-radius:12px;padding:6px 11px;
+  color:#dff8ff;font-variant-numeric:tabular-nums;
+  font-size:clamp(.72rem,1.25vw,.92rem);font-weight:700;
+  letter-spacing:.04em;
+  backdrop-filter:blur(4px);
+}
+.livechip b{color:var(--cyan);font-weight:800;}
+.hud-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+.status{
+  display:inline-flex;align-items:center;gap:9px;
+  border:3px solid var(--ink);border-radius:14px;
+  padding:9px 15px;
+  font-weight:900;font-size:clamp(.76rem,1.35vw,1.02rem);
+  letter-spacing:.05em;
+  box-shadow:5px 5px 0 rgba(0,0,0,.55);
+  transition:background .25s ease,color .25s ease,transform .25s ease;
+  max-width:100%;
+}
+.status .dot{width:13px;height:13px;border-radius:50%;background:currentColor;flex:0 0 auto;box-shadow:0 0 12px currentColor;}
+.status.ok{background:var(--green);color:#04240f;}
+.status.warn{background:var(--amber);color:#3a2400;}
+.status.bad{background:var(--rose);color:#fff;}
+.status.bad.shake{animation:shake .5s ease;}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-7px) rotate(-1deg);}
+  40%{transform:translateX(7px) rotate(1deg);}
+  60%{transform:translateX(-5px);}
+  80%{transform:translateX(5px);}
+}
+.alarm{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  box-shadow:inset 0 0 0 8px var(--violet),inset 0 0 90px 12px rgba(124,77,255,.55);
+  transition:opacity .3s ease;
+}
+.alarm.flash{opacity:1;animation:pulse 1.05s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.32;}50%{opacity:1;}}
+
+/* ---------- TRANSPORT ---------- */
+.transport{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin:-24px 20px 0;
+  position:relative;z-index:8;
+  padding:12px 14px;
+  background:var(--ink2);
+  border:3.5px solid var(--ink);border-radius:16px;
+  box-shadow:6px 6px 0 var(--violet);
+}
+.transport .btn{border-color:var(--cyan);background:#1c2338;color:#eaf6ff;box-shadow:4px 4px 0 rgba(0,229,255,.3);}
+.transport .btn.on{background:var(--cyan);color:var(--ink);}
+.transport .btn.ghost{background:transparent;}
+.seg{display:flex;border:3px solid var(--cyan);border-radius:12px;overflow:hidden;}
+.seg button{
+  cursor:pointer;border:0;background:#1c2338;color:#cfe6f5;
+  padding:11px 15px;font-weight:800;font-size:.82rem;letter-spacing:.09em;text-transform:uppercase;
+  min-height:46px;
+}
+.seg button+button{border-left:3px solid var(--cyan);}
+.seg button.on{background:var(--violet);color:#fff;}
+.tlabel{color:#8fb6cf;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;font-weight:800;}
+
+/* ---------- EQUATIONS (overlaps the stage) ---------- */
+.eqs{margin-top:22px;overflow:hidden;}
+.eqgrid{padding:6px 6px 10px;}
+.eq{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:10px;align-items:center;
+  padding:11px 12px;
+  border-bottom:2px dashed rgba(13,17,23,.2);
+}
+.eq:last-child{border-bottom:0;}
+.eq .sym{
+  font-family:Georgia,"Times New Roman",serif;font-style:italic;
+  font-size:clamp(.98rem,1.6vw,1.18rem);
+  letter-spacing:.01em;color:var(--ink2);
+}
+.eq .num{
+  font-variant-numeric:tabular-nums;
+  font-weight:700;font-size:clamp(.82rem,1.4vw,1rem);
+  color:#2b2418;
+  background:rgba(13,17,23,.055);
+  border-left:4px solid var(--violet);
+  padding:6px 10px;border-radius:0 9px 9px 0;
+}
+.eq.warn .num{background:rgba(255,77,109,.16);border-left-color:var(--rose);color:#8c1230;}
+.eq.good .num{background:rgba(22,179,100,.14);border-left-color:var(--green);color:#0c4a2a;}
+.eq .num b{color:var(--violet);}
+.eq.warn .num b{color:var(--rose);}
+.flashline{animation:lineflash .55s ease;}
+@keyframes lineflash{0%{background:rgba(124,77,255,.45);}100%{background:rgba(13,17,23,.055);}}
+
+/* ---------- MODE SWITCHER ---------- */
+.modes{display:grid;grid-template-columns:1fr;gap:9px;padding:12px;}
+.mode-btn{
+  cursor:pointer;text-align:left;
+  display:flex;align-items:center;gap:12px;
+  border:3px solid var(--ink);border-radius:14px;
+  background:var(--card);
+  padding:11px 13px;
+  box-shadow:4px 4px 0 var(--ink);
+  transition:transform .12s ease,box-shadow .12s ease,background .18s ease;
+}
+.mode-btn .idx{
+  flex:0 0 auto;width:34px;height:34px;border-radius:10px;
+  display:grid;place-items:center;
+  background:var(--ink);color:var(--cyan);
+  font-family:Anton,Impact,sans-serif;font-size:1.05rem;
+}
+.mode-btn .mt{min-width:0;}
+.mode-btn .mt strong{
+  display:block;font-family:Anton,Impact,sans-serif;
+  font-size:.95rem;letter-spacing:.08em;text-transform:uppercase;line-height:1.12;
+}
+.mode-btn .mt span{display:block;font-size:.72rem;color:var(--muted);letter-spacing:.045em;margin-top:2px;line-height:1.3;}
+.mode-btn.on{
+  background:linear-gradient(120deg,var(--violet),#5b2fe0);
+  color:#fff;box-shadow:5px 5px 0 var(--cyan);transform:translate(-1px,-1px);
+}
+.mode-btn.on .idx{background:var(--cyan);color:var(--ink);}
+.mode-btn.on .mt span{color:#dcd2ff;}
+.mode-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);}
+
+/* ---------- SLIDERS ---------- */
+.sliders{padding:6px 14px 14px;}
+.srow{padding:10px 0 4px;border-bottom:2px dashed rgba(13,17,23,.16);}
+.srow:last-child{border-bottom:0;}
+.srow-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.srow-head .name{font-weight:800;font-size:.82rem;letter-spacing:.11em;text-transform:uppercase;}
+.srow-head .name i{font-family:Georgia,serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:1.02rem;}
+.val{
+  background:var(--ink);color:var(--cyan);
+  border-radius:9px;padding:5px 11px;
+  font-variant-numeric:tabular-nums;font-weight:800;
+  font-size:.92rem;letter-spacing:.03em;min-width:92px;text-align:center;
+}
+.val i{font-family:Georgia,serif;font-style:italic;color:#9fe9ff;font-size:.82em;margin-right:3px;}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:44px;background:transparent;
+  touch-action:manipulation;cursor:pointer;margin:2px 0 0;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:18px;border-radius:999px;
+  border:3px solid var(--ink);
+  background:linear-gradient(90deg,var(--violet) 0 var(--fill,50%),#e6d9c6 var(--fill,50%) 100%);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:38px;height:38px;margin-top:-10px;
+  border-radius:50%;
+  background:radial-gradient(circle at 33% 30%,#b9f6ff,var(--cyan) 62%);
+  border:3.5px solid var(--ink);
+  box-shadow:0 0 0 5px rgba(0,229,255,.22),3px 3px 0 rgba(13,17,23,.45);
+}
+input[type=range]::-moz-range-track{
+  height:18px;border-radius:999px;border:3px solid var(--ink);
+  background:linear-gradient(90deg,var(--violet) 0 var(--fill,50%),#e6d9c6 var(--fill,50%) 100%);
+}
+input[type=range]::-moz-range-thumb{
+  width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle at 33% 30%,#b9f6ff,var(--cyan) 62%);
+  border:3.5px solid var(--ink);
+}
+input[type=range]:focus-visible{outline:3px solid var(--violet);outline-offset:4px;border-radius:12px;}
+
+.toggles{display:flex;flex-wrap:wrap;gap:9px;padding:12px 14px;}
+.tgl{
+  cursor:pointer;flex:1 1 130px;
+  border:3px solid var(--ink);border-radius:12px;background:var(--card);
+  padding:10px 12px;min-height:52px;
+  font-weight:800;font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;
+  box-shadow:4px 4px 0 var(--ink);
+  display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+}
+.tgl.on{background:var(--violet);color:#fff;box-shadow:4px 4px 0 var(--cyan);}
+.tgl:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink);}
+.tgl .sq{width:14px;height:14px;border:3px solid var(--ink);border-radius:4px;background:#fff;flex:0 0 auto;}
+.tgl.on .sq{background:var(--cyan);}
+
+/* ---------- READOUT CARDS ---------- */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:13px;}
+.stat{
+  border:3px solid var(--ink);border-radius:14px;
+  background:var(--card);
+  box-shadow:4px 4px 0 var(--ink);
+  padding:10px 11px 9px;
+  position:relative;overflow:hidden;
+}
+.stat:nth-child(3n+1){background:#f2fbff;}
+.stat:nth-child(3n+2){background:#f7f2ff;}
+.stat:nth-child(3n+3){background:#fff6ee;}
+.stat .lab{font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:var(--muted);}
+.stat .lab i{font-family:Georgia,serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:1.18em;color:var(--ink);}
+.stat .v{
+  font-family:Anton,Impact,"Haettenschweiler",sans-serif;
+  font-size:clamp(1.28rem,2.6vw,1.72rem);
+  letter-spacing:.01em;font-variant-numeric:tabular-nums;
+  line-height:1.12;margin-top:2px;
+}
+.stat .u{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted);}
+.stat.hot{background:#ffe3e9;}
+.stat.hot .v{color:#b21236;}
+.stat.cool .v{color:#0a6c86;}
+
+/* ---------- LAB NOTES ---------- */
+.notes{padding:13px 15px 16px;}
+.notes ul{margin:0;padding-left:18px;}
+.notes li{margin:0 0 9px;font-size:.845rem;line-height:1.52;color:#3b3226;}
+.notes li b{color:var(--ink);}
+.notes .formula{
+  font-family:Georgia,serif;font-style:italic;
+  background:rgba(124,77,255,.11);
+  border-left:4px solid var(--violet);
+  padding:2px 7px;border-radius:0 7px 7px 0;
+  display:inline-block;margin:2px 0;
+}
+
+/* ---------- FOOTER ---------- */
+footer{
+  background:var(--ink);color:#e9f4ff;
+  border-top:5px solid var(--violet);
+  padding:20px clamp(14px,2.2vw,28px) 26px;
+}
+.foot-in{
+  max-width:1780px;margin:0 auto;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;
+}
+.foot-logo{
+  font-family:Anton,Impact,sans-serif;
+  font-size:clamp(1.15rem,2.4vw,1.85rem);
+  letter-spacing:.05em;text-transform:uppercase;
+  text-shadow:3px 3px 0 var(--violet);
+}
+.foot-meta{font-size:.74rem;letter-spacing:.19em;text-transform:uppercase;color:#8fb6cf;font-weight:700;}
+.foot-phone{
+  font-family:Anton,Impact,sans-serif;font-size:clamp(1.15rem,2.2vw,1.6rem);
+  letter-spacing:.08em;color:var(--cyan);text-decoration:none;
+  border-bottom:3px solid var(--violet);padding-bottom:2px;
+}
+
+/* ---------- FULLSCREEN FALLBACK ---------- */
+body.focusmode .topbar{box-shadow:0 4px 0 var(--violet);}
+body.focusmode .tagline,body.focusmode .foot-meta{display:none;}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1120px){
+  .layout{grid-template-columns:minmax(0,1fr);}
+  .stage{height:clamp(320px,52vh,560px);}
+}
+@media (max-width:720px){
+  .topbar{flex-wrap:wrap;gap:10px;}
+  .top-actions{width:100%;justify-content:space-between;}
+  .phone{flex:1 1 auto;justify-content:center;}
+  .eq{grid-template-columns:minmax(0,1fr);}
+  .eq .num{border-left-width:4px;}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;transition-duration:.08s !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="brandwrap">
+    <div class="glyph" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="16" stroke="#00e5ff" stroke-width="3"/>
+        <circle cx="24" cy="24" r="5" fill="#7c4dff" stroke="#00e5ff" stroke-width="2.5"/>
+        <path d="M24 8v7M24 33v7M8 24h7M33 24h7" stroke="#00e5ff" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="24" cy="8" r="3.2" fill="#ff4d6d" stroke="#00e5ff" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="brandtxt">
+      <h1 class="logo"><span class="mr-chip">Mr /</span>Omar Abd Al Hady</h1>
+      <div class="tagline">Circular Motion · Vertical &amp; Horizontal Loops · Physics Lab</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <a class="phone" href="tel:01550079074">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+      01550079074 <small>Tel</small>
+    </a>
+    <button class="btn" id="fsBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      <span id="fsLabel">Full Screen</span>
+    </button>
+  </div>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="layout">
+
+  <!-- ---------- LEFT : STAGE ---------- -->
+  <section class="stagecol">
+    <div class="stage" id="stage">
+      <canvas id="sim"></canvas>
+      <div class="alarm" id="alarm"></div>
+      <div class="hud">
+        <div class="hud-top">
+          <div>
+            <div class="hud-mode" id="hudMode">Vertical Circle</div>
+            <div class="hud-sub" id="hudSub">Bucket &amp; string · energy-conserving loop</div>
+          </div>
+          <div class="hud-right">
+            <div class="livechip">v = <b id="chipV">0.00</b> m/s</div>
+            <div class="livechip">ω = <b id="chipW">0.00</b> rad/s</div>
+            <div class="livechip">F<sub>c</sub> = <b id="chipFc">0.00</b> N</div>
+          </div>
+        </div>
+        <div class="hud-bottom">
+          <div class="status ok" id="status"><span class="dot"></span><span id="statusText">Water stays in — above critical speed</span></div>
+          <div class="livechip" id="chipPhase">angle θ = 0°</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- transport -->
+    <div class="transport">
+      <button class="btn" id="playBtn" type="button">
+        <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/></svg>
+        <span id="playLabel">Pause</span>
+      </button>
+      <button class="btn" id="resetBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Reset
+      </button>
+      <div class="seg" role="group" aria-label="Playback speed">
+        <button id="sp1" class="on" type="button">1× Speed</button>
+        <button id="sp2" type="button">0.25× Slow-mo</button>
+      </div>
+      <button class="btn on" id="labelBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/></svg>
+        Vector Labels
+      </button>
+      <button class="btn ghost" id="trailBtn" type="button">Clear Trail</button>
+      <span class="tlabel" style="margin-left:auto">Drag on the canvas to scrub the motion</span>
+    </div>
+
+    <!-- live equations -->
+    <div class="card eqs">
+      <div class="card-h">
+        <div>
+          <div class="kicker">Live derivation</div>
+          <h2>Equations &amp; Substitution</h2>
+        </div>
+        <div class="tag" id="eqTag">Vertical Circle</div>
+      </div>
+      <div class="eqgrid" id="eqGrid"></div>
+    </div>
+  </section>
+
+  <!-- ---------- RIGHT : CONTROL PANEL ---------- -->
+  <aside class="panelcol">
+
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <div class="kicker">Experiment selector</div>
+          <h2>Choose Your Loop</h2>
+        </div>
+        <div class="tag">3 Modes</div>
+      </div>
+      <div class="modes" id="modes">
+        <button class="mode-btn on" data-mode="vertical" type="button">
+          <span class="idx">1</span>
+          <span class="mt"><strong>Vertical Circle</strong><span>Bucket &amp; loop — critical top speed √(g·r)</span></span>
+        </button>
+        <button class="mode-btn" data-mode="conical" type="button">
+          <span class="idx">2</span>
+          <span class="mt"><strong>Conical Pendulum</strong><span>Horizontal circle — T sinθ supplies F<sub>c</sub></span></span>
+        </button>
+        <button class="mode-btn" data-mode="cone" type="button">
+          <span class="idx">3</span>
+          <span class="mt"><strong>Smooth Cone / Funnel</strong><span>Frictionless wall — N resolves into mg + F<sub>c</sub></span></span>
+        </button>
+      </div>
+      <div class="toggles" id="modeToggles">
+        <button class="tgl" id="clothoidBtn" type="button"><span class="sq"></span>Clothoid (teardrop) loop</button>
+        <button class="tgl" id="gBtn" type="button"><span class="sq"></span>g = 10 m/s²</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <div class="kicker">Adjust the variables</div>
+          <h2>Control Sliders</h2>
+        </div>
+        <div class="tag" id="unitTag">SI Units</div>
+      </div>
+      <div class="sliders" id="sliders">
+
+        <!-- VERTICAL -->
+        <div class="s-group" data-group="vertical">
+          <div class="srow">
+            <div class="srow-head"><span class="name">Mass <i>m</i></span><span class="val"><i>m</i><span id="v-m-val">1.00</span> kg</span></div>
+            <input type="range" id="v-m" min="0.2" max="6" step="0.05" value="1">
+          </div>
+          <div class="srow">
+            <div class="srow-head"><span class="name">Radius <i>r</i></span><span class="val"><i>r</i><span id="v-r-val">1.20</span> m</span></div>
+            <input type="range" id="v-r" min="0.4" max="2.2" step="0.02" value="1.2">
+          </div>
+          <div class="srow">
+            <div class="srow-head"><span class="name">Speed at bottom <i>v</i></span><span class="val"><i>v</i><span id="v-v-val">7.00</span> m/s</span></div>
+            <input type="range" id="v-v" min="0.2" max="14" step="0.05" value="7">
+          </div>
+        </div>
+
+        <!-- CONICAL -->
+        <div class="s-group" data-group="conical" hidden>
+          <div class="srow">
+            <div class="srow-head"><span class="name">Mass <i>m</i></span><span class="val"><i>m</i><span id="c-m-val">1.00</span> kg</span></div>
+            <input type="range" id="c-m" min="0.2" max="6" step="0.05" value="1">
+          </div>
+          <div class="srow">
+            <div class="srow-head"><span class="name">String length <i>L</i></span><span class="val"><i>L</i><span id="c-L-val">1.60</span> m</span></div>
+            <input type="range" id="c-L" min="0.5" max="2.2" step="0.02" value="1.6">
+          </div>
+          <div class="srow">
+            <div class="srow-head"><span class="name">Angle <i>θ</i> from vertical</span><span class="val"><i>θ</i><span id="c-t-val">32</span>°</span></div>
+            <input type="range" id="c-t" min="5" max="78" step="1" value="32">
+          </div>
+        </div>
+
+        <!-- CONE -->
+        <div class="s-group" data-group="cone" hidden>
+          <div class="srow">
+            <div class="srow-head"><span class="name">Mass <i>m</i></span><span class="val"><i>m</i><span id="n-m-val">1.00</span> kg</span></div>
+            <input type="range" id="n-m" min="0.2" max="6" step="0.05" value="1">
+          </div>
+          <div class="srow">
+            <div class="srow-head"><span class="name">Cone angle <i>θ</i> (wall &amp; horizontal)</span><span class="val"><i>θ</i><span id="n-t-val">35</span>°</span></div>
+            <input type="range" id="n-t" min="18" max="72" step="1" value="35">
+          </div>
+          <div class="srow">
+            <div class="srow-head"><span class="name">Circle radius <i>r</i></span><span class="val"><i>r</i><span id="n-r-val">1.10</span> m</span></div>
+            <input type="range" id="n-r" min="0.3" max="2.1" step="0.02" value="1.1">
+          </div>
+          <div class="srow">
+            <div class="srow-head"><span class="name">Speed <i>v</i></span><span class="val"><i>v</i><span id="n-v-val">3.00</span> m/s</span></div>
+            <input type="range" id="n-v" min="0.2" max="12" step="0.05" value="3">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <div class="kicker">Real-time computation</div>
+          <h2>Results</h2>
+        </div>
+        <div class="tag" id="gTag">g = 9.80</div>
+      </div>
+      <div class="stats" id="stats">
+        <div class="stat"><div class="lab"><i>F</i>c — centripetal</div><div class="v" id="s1">0.00</div><div class="u" id="s1u">newton</div></div>
+        <div class="stat"><div class="lab"><i>v</i>min — top</div><div class="v" id="s2">0.00</div><div class="u" id="s2u">m/s</div></div>
+        <div class="stat"><div class="lab"><i>T</i> — tension</div><div class="v" id="s3">0.00</div><div class="u" id="s3u">newton</div></div>
+        <div class="stat"><div class="lab"><i>v</i> — linear speed</div><div class="v" id="s4">0.00</div><div class="u" id="s4u">m/s</div></div>
+        <div class="stat"><div class="lab"><i>ω</i> — angular</div><div class="v" id="s5">0.00</div><div class="u" id="s5u">rad/s</div></div>
+        <div class="stat"><div class="lab"><i>T</i> — period</div><div class="v" id="s6">0.00</div><div class="u" id="s6u">seconds</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <div class="kicker">For the notebook</div>
+          <h2>Lab Notes</h2>
+        </div>
+        <div class="tag">Key Ideas</div>
+      </div>
+      <div class="notes" id="notes"></div>
+    </div>
+
+  </aside>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="foot-in">
+    <div>
+      <div class="foot-logo">Mr / Omar Abd Al Hady</div>
+      <div class="foot-meta">Physics · Circular Motion Simulator · Built for Samsung Galaxy Tab S9 Ultra</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+      <div class="foot-meta">Call / WhatsApp</div>
+      <a class="foot-phone" href="tel:01550079074">01550079074</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   STATE
+   ============================================================ */
+const st = {
+  mode: "vertical",
+  playing: true,
+  slow: false,
+  labels: true,
+  g: 9.8,
+  // vertical
+  m: 1.0, r: 1.2, vB: 7.0, clothoid: false, phi: 0, dir: 1,
+  // conical
+  L: 1.6, thetaDeg: 32, phase: 0,
+  // cone
+  coneTheta: 35, coneR: 1.1, coneV: 3.0, conePhase: 0
+};
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============================================================
+   CANVAS
+   ============================================================ */
+const canvas = document.getElementById("sim");
+const ctx = canvas.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return;
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvas.width = Math.round(rect.width * DPR);
+  canvas.height = Math.round(rect.height * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  W = rect.width; H = rect.height;
+}
+if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", () => setTimeout(resize, 120));
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmt = (x, d = 2) => {
+  if (!isFinite(x)) return "—";
+  return x.toFixed(d);
+};
+const INK = "#0d1117", CYAN = "#00e5ff", VIOLET = "#7c4dff",
+      ROSE = "#ff4d6d", AMBER = "#ffb020", GREEN = "#16b364", PAPER = "#fffaf3";
+
+function line(x1, y1, x2, y2, color, width, dash) {
+  ctx.save();
+  ctx.setLineDash(dash || []);
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.restore();
+}
+
+/* cel-shaded force arrow: ink under-stroke + neon core + glow */
+function arrow(x1, y1, x2, y2, color, label, opt) {
+  opt = opt || {};
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const ux = dx / len, uy = dy / len;
+  const head = clamp(len * 0.28, 11, 24);
+  const hx = x2 - ux * head, hy = y2 - uy * head;
+
+  const draw = (stroke, lw, glow) => {
+    ctx.save();
+    if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; }
+    ctx.strokeStyle = stroke; ctx.fillStyle = stroke;
+    ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (opt.dash) ctx.setLineDash(opt.dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(hx - uy * head * 0.42, hy + ux * head * 0.42);
+    ctx.lineTo(hx + uy * head * 0.42, hy - ux * head * 0.42);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+  draw(INK, opt.hollow ? 4 : 11, 0);
+  draw(color, opt.hollow ? 2.2 : 6, reduceMotion ? 0 : (opt.glow || 16));
+
+  if (label && st.labels) {
+    const mx = x1 + ux * (len * 0.52) + (opt.lox || 0);
+    const my = y1 + uy * (len * 0.52) + (opt.loy || 0);
+    ctx.save();
+    ctx.font = "800 15px 'Segoe UI', Roboto, sans-serif";
+    const tw = ctx.measureText(label).width;
+    ctx.translate(mx, my);
+    ctx.rotate(opt.tilt || 0);
+    ctx.fillStyle = "rgba(10,13,20,.88)";
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+    roundRect(-tw / 2 - 9, -14, tw + 18, 28, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = PAPER; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, 0, 1);
+    ctx.restore();
+  }
+}
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function label(text, x, y, color, bg, align, size) {
+  if (!st.labels) return;
+  ctx.save();
+  ctx.font = "800 " + (size || 14) + "px 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+  const tw = ctx.measureText(text).width;
+  let ox = 0;
+  if (align === "left") ox = tw / 2 + 11;
+  if (align === "right") ox = -tw / 2 - 11;
+  ctx.fillStyle = bg || "rgba(10,13,20,.85)";
+  ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+  roundRect(x + ox - tw / 2 - 8, y - 13, tw + 16, 26, 7);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = PAPER;
+  ctx.fillText(text, x + ox, y);
+  ctx.restore();
+}
+
+/* trail */
+let trail = [];
+function pushTrail(x, y) {
+  trail.push(x, y);
+  if (trail.length > 260) trail.splice(0, trail.length - 260);
+}
+function drawTrail() {
+  if (trail.length < 6) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.beginPath();
+    ctx.moveTo(trail[0], trail[1]);
+    for (let i = 2; i < trail.length; i += 2) ctx.lineTo(trail[i], trail[i + 1]);
+    ctx.strokeStyle = pass === 0 ? "rgba(0,229,255,.16)" : "rgba(0,229,255,.5)";
+    ctx.lineWidth = pass === 0 ? 16 : 5;
+    if (!reduceMotion) ctx.shadowColor = CYAN, ctx.shadowBlur = pass === 0 ? 22 : 8;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* droplets */
+let drops = [];
+function spawnDrop(x, y, vx, vy) {
+  drops.push({ x, y, vx, vy, life: 1 });
+  if (drops.length > 140) drops.splice(0, drops.length - 140);
+}
+function stepDrops(dt) {
+  for (const d of drops) {
+    d.vy += 980 * dt;
+    d.x += d.vx * dt; d.y += d.vy * dt;
+    d.life -= dt * 0.55;
+  }
+  drops = drops.filter(d => d.life > 0 && d.y < H + 60);
+}
+function drawDrops() {
+  for (const d of drops) {
+    ctx.save();
+    ctx.globalAlpha = clamp(d.life, 0, 1);
+    ctx.fillStyle = CYAN; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+    if (!reduceMotion) { ctx.shadowColor = CYAN; ctx.shadowBlur = 12; }
+    ctx.beginPath(); ctx.ellipse(d.x, d.y, 6.2, 8.2, Math.atan2(d.vy, d.vx) + Math.PI / 2, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* background grid + aura */
+function drawBackdrop() {
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.05, 10, W * 0.5, H * 0.15, Math.max(W, H) * 0.95);
+  g.addColorStop(0, "#232e58"); g.addColorStop(0.45, "#141a2c"); g.addColorStop(1, "#080b12");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(0,229,255,.085)"; ctx.lineWidth = 1;
+  const step = 38;
+  for (let x = (W % step) / 2; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = (H % step) / 2; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalAlpha = 0.16;
+  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.78);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.85)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+function drawGround(y) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(W * 0.06, y); ctx.lineTo(W * 0.94, y); ctx.stroke();
+  ctx.lineWidth = 2;
+  for (let x = W * 0.06; x < W * 0.94; x += 26) {
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 13, y + 13); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   PHYSICS
+   ============================================================ */
+function derive() {
+  const g = st.g, m = st.m;
+  if (st.mode === "vertical") {
+    const rTop = st.clothoid ? 0.62 * st.r : st.r;
+    const rBot = st.clothoid ? 1.28 * st.r : st.r;
+    const a = (rBot + rTop) / 2, b = (rBot - rTop) / 2;
+    const radAt = p => a + b * Math.cos(p);
+    const hAt = p => -radAt(p) * Math.cos(p) + rBot;
+    const h = hAt(st.phi);
+    const v2raw = st.vB * st.vB - 2 * g * h;
+    const v = Math.sqrt(Math.max(v2raw, 0));
+    const rNow = radAt(st.phi);
+    const T = m * v * v / rNow + m * g * Math.cos(st.phi);
+    const vTop = Math.sqrt(Math.max(st.vB * st.vB - 2 * g * (rBot + rTop), 0));
+    const vMin = Math.sqrt(g * rTop);
+    const Ttop = m * (vTop * vTop) / rTop - m * g;
+    const Tbot = m * (st.vB * st.vB) / rBot + m * g;
+    const Fc = m * v * v / rNow;
+    const omega = v / rNow;
+    const period = 2 * Math.PI * Math.sqrt(rBot / g);
+    return {
+      kind: "vertical", m, g, rTop, rBot, a, b, radAt, hAt,
+      v, vTop, vMin, T, Ttop, Tbot, Fc, omega, period, rNow,
+      spill: vTop < vMin - 1e-6, slack: T < -1e-6,
+      lowEnergy: st.vB * st.vB < 2 * g * (rBot + rTop),
+      vmaxBottom: Math.sqrt(5 * g * rBot)
+    };
+  }
+  if (st.mode === "conical") {
+    const th = st.thetaDeg * Math.PI / 180;
+    const L = st.L, r = L * Math.sin(th), h = L * Math.cos(th);
+    const T = m * g / Math.cos(th);
+    const v = Math.sqrt(Math.max(g * r * Math.tan(th), 0));
+    const omega = Math.sqrt(g / h);
+    const period = 2 * Math.PI * Math.sqrt(h / g);
+    return {
+      kind: "conical", m, g, th, L, r, h, T, v, omega, period,
+      Fc: m * v * v / r, rNow: r,
+      Tvert: T * Math.cos(th), Thorz: T * Math.sin(th)
+    };
+  }
+  const th = st.coneTheta * Math.PI / 180;
+  const r = st.coneR, v = st.coneV;
+  const N = m * g / Math.cos(th);
+  const Fc = m * v * v / r;
+  const thReq = Math.atan(v * v / (r * g)) * 180 / Math.PI;
+  const omega = v / r;
+  const period = 2 * Math.PI * r / v;
+  const diff = st.coneTheta - thReq;
+  return {
+    kind: "cone", m, g, th, r, v, N, Fc, thReq, omega, period, rNow: r,
+    banked: Math.abs(diff) < 1.6, slideOut: diff < -1.6, slideIn: diff > 1.6, diff
+  };
+}
+
+/* ============================================================
+   DRAW : VERTICAL CIRCLE
+   ============================================================ */
+function drawVertical(D) {
+  const cx = W * 0.5, cy = H * 0.5;
+  const S = Math.min(W / (2 * (D.rBot + 0.95)), H / (2 * (D.rTop + 0.9)));
+  const toX = x => cx + x * S, toY = y => cy + y * S;
+  const radAt = D.radAt;
+
+  drawGround(toY(-D.rBot - 0.42));
+
+  /* loop path */
+  const path = (w, color, glow, dash) => {
+    ctx.save();
+    ctx.setLineDash(dash || []);
+    ctx.lineWidth = w; ctx.strokeStyle = color; ctx.lineJoin = "round";
+    if (glow && !reduceMotion) { ctx.shadowColor = glow; ctx.shadowBlur = 18; }
+    ctx.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const p = i / 160 * Math.PI * 2;
+      const rr = radAt(p);
+      const x = toX(rr * Math.sin(p)), y = toY(rr * Math.cos(p));
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
+  };
+  path(12, "rgba(0,229,255,.10)", null);
+  path(6.5, INK);
+  path(2.6, VIOLET, VIOLET);
+
+  /* radius guides */
+  if (st.labels) {
+    line(cx, cy, toX(0), toY(D.rTop), "rgba(0,229,255,.55)", 2.5, [9, 8]);
+    label("r top = " + fmt(D.rTop) + " m", toX(0), toY(D.rTop * 0.52), CYAN, "rgba(10,13,20,.85)");
+    line(cx, cy, toX(0), toY(-D.rBot), "rgba(124,77,255,.6)", 2.5, [9, 8]);
+    label("r bottom = " + fmt(D.rBot) + " m", toX(0), toY(-D.rBot * 0.5), VIOLET, "rgba(10,13,20,.85)");
+  }
+
+  /* centre */
+  ctx.save();
+  ctx.fillStyle = "#111726"; ctx.strokeStyle = CYAN; ctx.lineWidth = 3;
+  if (!reduceMotion) { ctx.shadowColor = CYAN; ctx.shadowBlur = 16; }
+  ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  /* current position */
+  const rr = radAt(st.phi);
+  const px = toX(rr * Math.sin(st.phi)), py = toY(rr * Math.cos(st.phi));
+  const inX = cx - px, inY = cy - py;
+  const inLen = Math.hypot(inX, inY) || 1;
+  const ux = inX / inLen, uy = inY / inLen;
+
+  /* rope (slack => dashed & wobbly) */
+  if (D.slack) {
+    ctx.save();
+    ctx.strokeStyle = ROSE; ctx.lineWidth = 5; ctx.setLineDash([12, 9]);
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.quadraticCurveTo((cx + px) / 2 - 26, (cy + py) / 2 + 22, px, py);
+    ctx.stroke(); ctx.restore();
+    label("SLACK STRING", (cx + px) / 2, (cy + py) / 2 + 30, ROSE, "rgba(60,0,14,.9)");
+  } else {
+    line(cx, cy, px, py, "rgba(255,255,255,.28)", 7);
+    line(cx, cy, px, py, D.T > 0 ? VIOLET : ROSE, 3.2);
+  }
+
+  if (st.playing) pushTrail(px, py);
+  drawTrail();
+
+  /* force vectors — smoothed scaling */
+  const refF = Math.max(D.m * D.g * 1.35, D.m * D.vB * D.vB / D.rBot, 1);
+  const k = (0.68 * S) / refF;
+  const fl = f => Math.max(f * k, 20);
+  const mg = D.m * D.g;
+  const Tn = Math.max(D.T, 0);
+  const Fc = D.m * D.v * D.v / D.rNow;
+
+  arrow(px, py, px, py + fl(mg), ROSE, "mg = " + fmt(mg) + " N", { lox: -6 });
+  if (Tn > 0.02) arrow(px, py, px + ux * Math.min(fl(Tn), inLen * 0.96), py + uy * Math.min(fl(Tn), inLen * 0.96),
+    VIOLET, "T = " + fmt(Tn) + " N", { lox: 12, loy: -6 });
+  arrow(px, py, px + ux * fl(Fc) * 0.9, py + uy * fl(Fc) * 0.9, CYAN, "Fc = " + fmt(Fc) + " N",
+    { hollow: true, dash: [10, 7], loy: 30 });
+
+  /* bucket */
+  drawBucket(px, py, -st.phi, Math.min(S * 0.42, 62), D.spill && st.phi > 1.65);
+
+  /* droplets */
+  if (D.spill && st.playing && st.phi > 1.7 && st.phi < 4.6 && drops.length < 130) {
+    for (let i = 0; i < 2; i++) {
+      spawnDrop(px + (Math.random() - 0.5) * 34, py + (Math.random() - 0.5) * 34,
+        (Math.random() - 0.5) * 90, -40 - Math.random() * 70);
+    }
+  }
+  drawDrops();
+
+  /* annotations */
+  label("v = " + fmt(D.v) + " m/s", toX(-D.rBot - 0.2), toY(D.rTop + 0.12), CYAN, "rgba(10,13,20,.86)", "right", 15);
+  label("v min = √(g·r) = " + fmt(D.vMin) + " m/s", toX(-D.rBot - 0.2), toY(D.rTop - 0.24), AMBER, "rgba(10,13,20,.86)", "right", 14);
+  label(st.clothoid ? "CLOTHOID TEARDROP LOOP" : "CIRCULAR LOOP", toX(-D.rBot - 0.2), toY(-D.rBot - 0.24), VIOLET, "rgba(10,13,20,.86)", "right", 14);
+}
+
+function drawBucket(x, y, rot, size, spilling) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  const w = size * 1.25, h = size * 1.55;
+  /* handle */
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(0, -h * 0.62, w * 0.52, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+  ctx.strokeStyle = "#c9d6e6"; ctx.lineWidth = 3.4;
+  ctx.beginPath(); ctx.arc(0, -h * 0.62, w * 0.52, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+
+  /* body */
+  const body = () => {
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.52, -h * 0.5);
+    ctx.lineTo(w * 0.52, -h * 0.5);
+    ctx.lineTo(w * 0.38, h * 0.5);
+    ctx.lineTo(-w * 0.38, h * 0.5);
+    ctx.closePath();
+  };
+  body(); ctx.fillStyle = "#22304f"; ctx.fill();
+  ctx.save(); body(); ctx.clip();
+  /* water */
+  const wg = ctx.createLinearGradient(0, -h * 0.2, 0, h * 0.55);
+  wg.addColorStop(0, "#4fd9f2"); wg.addColorStop(1, "#0a7d9c");
+  ctx.fillStyle = wg;
+  ctx.fillRect(-w, -h * (spilling ? 0.28 : 0.18), w * 2, h * 2);
+  ctx.restore();
+  body(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineJoin = "round"; ctx.stroke();
+  body(); ctx.strokeStyle = "#8ea6c4"; ctx.lineWidth = 2.6; ctx.stroke();
+  /* rim */
+  ctx.fillStyle = "#3a4c72"; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  roundRect(-w * 0.62, -h * 0.58, w * 1.24, h * 0.16, 5);
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+/* ============================================================
+   DRAW : CONICAL PENDULUM
+   ============================================================ */
+function drawConical(D) {
+  const S = Math.min(W / 5.2, H / 3.9);
+  const cx = W * 0.5, axisTopY = H * 0.15;
+  const rPix = D.r * S, ry = rPix * 0.33;
+  const bobX = cx + rPix * Math.sin(st.phase);
+  const bobY = axisTopY + D.h * S - ry * Math.cos(st.phase);
+  const pivotX = cx, pivotY = axisTopY;
+
+  /* ceiling */
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(cx - D.r * S - 90, pivotY - 26); ctx.lineTo(cx + D.r * S + 90, pivotY - 26); ctx.stroke();
+  ctx.lineWidth = 2.5;
+  for (let x = cx - D.r * S - 80; x < cx + D.r * S + 90; x += 24) {
+    ctx.beginPath(); ctx.moveTo(x, pivotY - 26); ctx.lineTo(x - 14, pivotY - 44); ctx.stroke();
+  }
+  ctx.restore();
+
+  /* orbit ellipse (dashed) */
+  ctx.save();
+  ctx.setLineDash([11, 9]);
+  ctx.strokeStyle = "rgba(0,229,255,.55)"; ctx.lineWidth = 3.2;
+  if (!reduceMotion) { ctx.shadowColor = CYAN; ctx.shadowBlur = 14; }
+  ctx.beginPath(); ctx.ellipse(cx, axisTopY + D.h * S, rPix, ry, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  /* axis */
+  line(pivotX, pivotY, cx, axisTopY + D.h * S + 30, "rgba(255,255,255,.22)", 2.4, [6, 8]);
+
+  if (st.playing) pushTrail(bobX, bobY);
+  drawTrail();
+
+  /* string */
+  line(pivotX, pivotY, bobX, bobY, INK, 9);
+  line(pivotX, pivotY, bobX, bobY, VIOLET, 4);
+
+  /* angle arc */
+  if (st.labels) {
+    ctx.save();
+    ctx.strokeStyle = AMBER; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.arc(pivotX, pivotY, 56, Math.PI / 2, Math.PI / 2 + D.th); ctx.stroke();
+    ctx.restore();
+    label("θ = " + fmt(st.thetaDeg, 0) + "°", pivotX + 78, pivotY + 44, AMBER, "rgba(10,13,20,.86)", "left", 15);
+    line(pivotX, pivotY, cx, axisTopY + D.h * S, "rgba(255,255,255,.28)", 2, [8, 7]);
+    label("h = L cos θ = " + fmt(D.h) + " m", pivotX - 12, (pivotY + axisTopY + D.h * S) / 2, "#9fe9ff", "rgba(10,13,20,.86)", "right", 13);
+    label("r = L sin θ = " + fmt(D.r) + " m", cx, axisTopY + D.h * S + 34, CYAN, "rgba(10,13,20,.86)", "center", 13);
+  }
+
+  /* forces */
+  const refF = Math.max(D.m * D.g * 1.9, D.Fc * 0.62, 1);
+  const k = (0.74 * S) / refF;
+  const fl = f => Math.max(f * k, 20);
+  const mg = D.m * D.g;
+  const sx = pivotX - bobX, sy = pivotY - bobY, sl = Math.hypot(sx, sy) || 1;
+
+  arrow(bobX, bobY, bobX, bobY + fl(mg), ROSE, "mg = " + fmt(mg) + " N", { lox: -4 });
+  arrow(bobX, bobY, bobX + sx / sl * Math.min(fl(D.T), sl * 0.98),
+    bobY + sy / sl * Math.min(fl(D.T), sl * 0.98), VIOLET, "T = " + fmt(D.T) + " N", { lox: 12, loy: -10 });
+  const inSign = sx >= 0 ? 1 : -1;
+  arrow(bobX, bobY, bobX + inSign * fl(D.Fc) * 0.9, bobY,
+    CYAN, "Fc = " + fmt(D.Fc) + " N", { hollow: true, dash: [10, 7], loy: 34 });
+  /* resolved components of the tension */
+  arrow(bobX, bobY, bobX + inSign * fl(D.Thorz), bobY,
+    CYAN, "T sinθ = " + fmt(D.Thorz) + " N", { hollow: true, dash: [6, 6], loy: -32 });
+  arrow(bobX, bobY, bobX, bobY - fl(D.Tvert),
+    VIOLET, "T cosθ = " + fmt(D.Tvert) + " N", { hollow: true, dash: [6, 6], lox: 50 });
+
+  drawBob(bobX, bobY, Math.min(S * 0.26, 34), "violet");
+  drawDrops();
+  label("T cos θ = mg", W * 0.045, H * 0.12, AMBER, "rgba(10,13,20,.86)", "left", 15);
+  label("T sin θ = m v² / r", W * 0.045, H * 0.12 + 32, CYAN, "rgba(10,13,20,.86)", "left", 15);
+}
+
+function drawBob(x, y, r, tone) {
+  ctx.save();
+  const g = ctx.createRadialGradient(x - r * 0.42, y - r * 0.5, r * 0.12, x, y, r * 1.16);
+  if (tone === "violet") { g.addColorStop(0, "#b79bff"); g.addColorStop(0.55, "#6a3ceb"); g.addColorStop(1, "#2a1470"); }
+  else { g.addColorStop(0, "#b6f6ff"); g.addColorStop(0.55, "#12b6dd"); g.addColorStop(1, "#054b6b"); }
+  ctx.fillStyle = g; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(4, r * 0.24);
+  if (!reduceMotion) { ctx.shadowColor = tone === "violet" ? VIOLET : CYAN; ctx.shadowBlur = 22; }
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = 0.75;
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.ellipse(x - r * 0.36, y - r * 0.42, r * 0.26, r * 0.17, -0.7, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+/* ============================================================
+   DRAW : SMOOTH CONE / FUNNEL
+   ============================================================ */
+function drawCone(D) {
+  const apexX = W * 0.5, apexY = H * 0.9;
+  let R = Math.min(W * 0.4, H * 0.66);
+  const maxH = apexY - H * 0.12;
+  R = Math.min(R, maxH * Math.tan(D.th));
+  const s = R / 2.2;                       /* px per metre */
+  const rPix = D.r * s, ry = rPix * 0.32;
+  const yBall = apexY - (D.r * s) / Math.tan(D.th);
+  const yRim = apexY - R / Math.tan(D.th);
+  const bobX = apexX + rPix * Math.sin(st.conePhase);
+  const bobY = yBall - ry * Math.cos(st.conePhase);
+
+  /* cone body */
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(apexX, apexY);
+  ctx.lineTo(apexX - R, yRim);
+  ctx.lineTo(apexX + R, yRim);
+  ctx.closePath();
+  const cg = ctx.createLinearGradient(0, yRim, 0, apexY);
+  cg.addColorStop(0, "rgba(124,77,255,.32)"); cg.addColorStop(1, "rgba(0,229,255,.12)");
+  ctx.fillStyle = cg; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.lineJoin = "round"; ctx.stroke();
+  ctx.strokeStyle = "rgba(0,229,255,.75)"; ctx.lineWidth = 2.6; ctx.stroke();
+  ctx.restore();
+
+  /* rim ellipse */
+  ctx.save();
+  ctx.setLineDash([11, 9]);
+  ctx.strokeStyle = "rgba(0,229,255,.6)"; ctx.lineWidth = 3.2;
+  if (!reduceMotion) { ctx.shadowColor = CYAN; ctx.shadowBlur = 14; }
+  ctx.beginPath(); ctx.ellipse(apexX, yRim, R, R * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  /* orbit */
+  ctx.save();
+  ctx.strokeStyle = "rgba(124,77,255,.9)"; ctx.lineWidth = 4;
+  if (!reduceMotion) { ctx.shadowColor = VIOLET; ctx.shadowBlur = 16; }
+  ctx.beginPath(); ctx.ellipse(apexX, yBall, rPix, ry, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  line(apexX, yRim - 20, apexX, apexY + 16, "rgba(255,255,255,.22)", 2.4, [6, 8]);
+
+  if (st.playing) pushTrail(bobX, bobY);
+  drawTrail();
+
+  /* geometry labels */
+  if (st.labels) {
+    ctx.save();
+    ctx.strokeStyle = AMBER; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(apexX, apexY, 62, -Math.PI / 2 - D.th, -Math.PI / 2); ctx.stroke();
+    ctx.restore();
+    label("θ = " + fmt(st.coneTheta, 0) + "°", apexX + 82, apexY - 44, AMBER, "rgba(10,13,20,.86)", "left", 15);
+    label("r = " + fmt(D.r) + " m", apexX, yBall + ry + 32, CYAN, "rgba(10,13,20,.86)");
+  }
+
+  /* forces */
+  const refF = Math.max(D.m * D.g * 1.85, D.Fc * 0.7, 1);
+  const k = (0.78 * s) / refF;
+  const fl = f => Math.max(f * k, 20);
+  const mg = D.m * D.g;
+  /* normal = perpendicular to wall, pointing inward & up */
+  const nX = -Math.sin(D.th), nY = -Math.cos(D.th);
+  const inSign = bobX >= apexX ? -1 : 1;
+  arrow(bobX, bobY, bobX, bobY + fl(mg), ROSE, "mg = " + fmt(mg) + " N", { lox: -4 });
+  arrow(bobX, bobY, bobX + nX * fl(D.N), bobY + nY * fl(D.N), VIOLET, "N = " + fmt(D.N) + " N", { lox: 14, loy: -10 });
+  arrow(bobX, bobY, bobX + inSign * fl(D.Fc) * 0.92, bobY, CYAN, "Fc = " + fmt(D.Fc) + " N",
+    { hollow: true, dash: [10, 7], loy: 34 });
+  arrow(bobX, bobY, bobX + nX * fl(D.N * Math.sin(D.th)), bobY, CYAN, "N sinθ = " + fmt(D.N * Math.sin(D.th)) + " N",
+    { hollow: true, dash: [6, 6], loy: -32 });
+  arrow(bobX, bobY, bobX, bobY + nY * fl(D.N * Math.cos(D.th)), VIOLET, "N cosθ = " + fmt(D.N * Math.cos(D.th)) + " N",
+    { hollow: true, dash: [6, 6], lox: -52 });
+
+  drawBob(bobX, bobY, Math.min(s * 0.3, 34), "cyan");
+  drawDrops();
+  label("N cos θ = mg", W * 0.045, H * 0.12, AMBER, "rgba(10,13,20,.86)", "left", 15);
+  label("N sin θ = m v² / r", W * 0.045, H * 0.12 + 32, CYAN, "rgba(10,13,20,.86)", "left", 15);
+}
+
+/* ============================================================
+   RENDER LOOP
+   ============================================================ */
+function step(dt) {
+  const D = derive();
+  if (D.kind === "vertical") {
+    const rr = D.rNow;
+    let omega = D.v / Math.max(rr, 0.05);
+    if (D.lowEnergy && D.v < 0.02) {
+      /* rolls back down like a pendulum */
+      st.dir *= -1;
+      st.phi += st.dir * 0.25 * dt * 6;
+    } else {
+      st.phi += st.dir * omega * dt;
+    }
+    if (st.phi > Math.PI * 2) st.phi -= Math.PI * 2;
+    if (st.phi < 0) st.phi += Math.PI * 2;
+  } else if (D.kind === "conical") {
+    st.phase += D.omega * dt;
+    if (st.phase > Math.PI * 2) st.phase -= Math.PI * 2;
+  } else {
+    st.conePhase += D.omega * dt;
+    if (st.conePhase > Math.PI * 2) st.conePhase -= Math.PI * 2;
+  }
+}
+/* trail points are pushed in screen space by the draw routines */
+
+function render() {
+  if (W < 4 || H < 4) return;
+  ctx.clearRect(0, 0, W, H);
+  drawBackdrop();
+  const D = derive();
+  if (D.kind === "vertical") drawVertical(D);
+  else if (D.kind === "conical") drawConical(D);
+  else drawCone(D);
+  stepDrops(1 / 60);
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+const el = id => document.getElementById(id);
+const eqGrid = el("eqGrid"), notesEl = el("notes");
+let lastSig = "";
+/* only touch the DOM when a value actually changed (60 fps friendly) */
+function setTxt(id, txt) {
+  const node = el(id);
+  if (node && node.textContent !== txt) node.textContent = txt;
+}
+
+function eqRow(sym, num, cls) {
+  return '<div class="eq ' + (cls || "") + '"><div class="sym">' + sym + '</div><div class="num">' + num + '</div></div>';
+}
+
+function updateUI(D) {
+  /* HUD */
+  const names = {
+    vertical: ["Vertical Circle", "Bucket & string · energy-conserving loop"],
+    conical: ["Conical Pendulum", "Horizontal circle · tension resolution"],
+    cone: ["Smooth Cone / Funnel", "Frictionless wall · normal force resolution"]
+  };
+  setTxt("hudMode", names[D.kind][0]);
+  setTxt("hudSub", names[D.kind][1]);
+  setTxt("chipV", fmt(D.v));
+  setTxt("chipW", fmt(D.omega));
+  setTxt("chipFc", fmt(D.Fc));
+  setTxt("eqTag", names[D.kind][0]);
+  setTxt("gTag", "g = " + fmt(st.g));
+
+  const stat = el("status"), statTxt = el("statusText"), alarm = el("alarm");
+  let cls = "ok", txt = "", hot = false;
+  if (D.kind === "vertical") {
+    if (D.lowEnergy) { cls = "warn"; txt = "Not enough energy — the bucket never reaches the top"; }
+    else if (D.spill) { cls = "bad"; txt = "Slack / Spill warning — v top " + fmt(D.vTop) + " m/s is below v min " + fmt(D.vMin) + " m/s"; hot = true; }
+    else { cls = "ok"; txt = "Water stays in — above critical speed √(g·r)"; }
+    setTxt("chipPhase", "angle θ = " + fmt(st.phi * 180 / Math.PI, 0) + "°");
+  } else if (D.kind === "conical") {
+    cls = "ok"; txt = "Steady orbit — T cos θ = mg, T sin θ = mv²/r";
+    if (st.thetaDeg > 68) { cls = "warn"; txt = "Very large angle — tension rises sharply (T = mg / cos θ)"; }
+    setTxt("chipPhase", "orbit radius r = " + fmt(D.r) + " m");
+  } else {
+    if (D.banked) { cls = "ok"; txt = "Perfectly banked — no friction needed, N resolves exactly"; }
+    else if (D.slideOut) { cls = "warn"; txt = "Too fast — the ball slides outward (needs friction or more bank)"; }
+    else { cls = "warn"; txt = "Too slow — the ball slides inward down the funnel"; }
+    setTxt("chipPhase", "θ required = " + fmt(D.thReq, 1) + "°");
+  }
+  if (stat.className.indexOf(cls) === -1 || statTxt.textContent !== txt) {
+    stat.className = "status " + cls + (hot ? " shake" : "");
+    statTxt.textContent = txt;
+    if (hot) setTimeout(() => stat.classList.remove("shake"), 520);
+  }
+  alarm.classList.toggle("flash", hot && !reduceMotion);
+
+  /* readouts */
+  const set = (i, v, u, hotFlag) => {
+    const card = el("s" + i).parentElement;
+    setTxt("s" + i, v);
+    setTxt("s" + i + "u", u);
+    card.classList.toggle("hot", !!hotFlag);
+    card.classList.toggle("cool", !hotFlag && (i === 1 || i === 5));
+  };
+  let s1, s2, s3, s4, s5, s6, u1, u2, u3, u4, u5, u6;
+  if (D.kind === "vertical") {
+    s1 = fmt(D.Fc); u1 = "newton";
+    s2 = fmt(D.vMin); u2 = "m/s";
+    s3 = fmt(Math.max(D.T, 0)); u3 = "newton · " + (D.slack ? "SLACK" : "at θ = " + fmt(st.phi * 180 / Math.PI, 0) + "°");
+    s4 = fmt(D.v); u4 = "m/s";
+    s5 = fmt(D.omega); u5 = "rad/s";
+    s6 = fmt(D.period); u6 = "seconds";
+  } else if (D.kind === "conical") {
+    s1 = fmt(D.Fc); u1 = "newton";
+    s2 = fmt(D.r); u2 = "m · orbit radius";
+    s3 = fmt(D.T); u3 = "newton · T = mg / cos θ";
+    s4 = fmt(D.v); u4 = "m/s";
+    s5 = fmt(D.omega); u5 = "rad/s";
+    s6 = fmt(D.period); u6 = "seconds";
+  } else {
+    s1 = fmt(D.Fc); u1 = "newton";
+    s2 = fmt(D.N); u2 = "newton · normal";
+    s3 = fmt(D.N * Math.cos(D.th)); u3 = "newton · N cos θ = mg";
+    s4 = fmt(D.v); u4 = "m/s";
+    s5 = fmt(D.omega); u5 = "rad/s";
+    s6 = fmt(D.period); u6 = "seconds";
+  }
+  set(1, s1, u1); set(2, s2, u2, D.kind === "vertical" && D.spill);
+  set(3, s3, u3, D.kind === "vertical" && D.slack);
+  set(4, s4, u4); set(5, s5, u5); set(6, s6, u6);
+
+  /* equations + notes */
+  const sig = D.kind + "|" + [s1, s2, s3, s4, s5, s6].join("|") + "|" + cls + "|" + st.clothoid + "|" + st.g;
+  if (sig !== lastSig) {
+    lastSig = sig;
+    eqGrid.innerHTML = buildEquations(D);
+    notesEl.innerHTML = buildNotes(D);
+  }
+}
+
+function buildEquations(D) {
+  const g = fmt(st.g), m = fmt(st.m);
+  if (D.kind === "vertical") {
+    const warn = D.spill ? "warn" : (D.lowEnergy ? "" : "good");
+    return eqRow("v<sub>min</sub> = √( g · r<sub>top</sub> )",
+      "√( " + g + " × " + fmt(D.rTop) + " ) = <b>" + fmt(D.vMin) + "</b> m/s", "good") +
+      eqRow("v<sub>top</sub> = √( v<sub>b</sub>² − 2g (r<sub>b</sub> + r<sub>top</sub>) )",
+        "√( " + fmt(st.vB) + "² − 2×" + g + "×" + fmt(D.rBot + D.rTop) + " ) = <b>" + fmt(D.vTop) + "</b> m/s", warn) +
+      eqRow("T<sub>top</sub> = m v<sub>top</sub>² / r<sub>top</sub> − m g",
+        m + "×" + fmt(D.vTop * D.vTop) + " / " + fmt(D.rTop) + " − " + m + "×" + g + " = <b>" + fmt(D.Ttop) + "</b> N", D.Ttop <= 0 ? "warn" : "good") +
+      eqRow("T<sub>bottom</sub> = m v<sub>b</sub>² / r<sub>b</sub> + m g",
+        m + "×" + fmt(st.vB * st.vB) + " / " + fmt(D.rBot) + " + " + m + "×" + g + " = <b>" + fmt(D.Tbot) + "</b> N") +
+      eqRow("F<sub>c</sub> = m v² / r  (at θ = " + fmt(st.phi * 180 / Math.PI, 0) + "°)",
+        m + "×" + fmt(D.v * D.v) + " / " + fmt(D.rNow) + " = <b>" + fmt(D.Fc) + "</b> N") +
+      eqRow("T (now) = m v² / r + m g cos θ",
+        m + "×" + fmt(D.v * D.v) + "/" + fmt(D.rNow) + " + " + m + "×" + g + "×" + fmt(Math.cos(st.phi)) + " = <b>" + fmt(Math.max(D.T, 0)) + "</b> N",
+        D.slack ? "warn" : "");
+  }
+  if (D.kind === "conical") {
+    return eqRow("r = L sin θ", fmt(D.L) + " × sin " + fmt(st.thetaDeg, 0) + "° = <b>" + fmt(D.r) + "</b> m") +
+      eqRow("T cos θ = m g  →  T = m g / cos θ",
+        m + "×" + g + " / cos " + fmt(st.thetaDeg, 0) + "° = <b>" + fmt(D.T) + "</b> N", "good") +
+      eqRow("T sin θ = m v² / r = F<sub>c</sub>",
+        fmt(D.T) + " × sin " + fmt(st.thetaDeg, 0) + "° = <b>" + fmt(D.Thorz) + "</b> N") +
+      eqRow("tan θ = v² / (r g)  →  v = √( g r tan θ )",
+        "√( " + g + "×" + fmt(D.r) + "×" + fmt(Math.tan(D.th)) + " ) = <b>" + fmt(D.v) + "</b> m/s") +
+      eqRow("T<sub>period</sub> = 2π √( r / ( g tan θ ) ) = 2π √( L cos θ / g )",
+        "2π √( " + fmt(D.h) + " / " + g + " ) = <b>" + fmt(D.period) + "</b> s") +
+      eqRow("ω = √( g / ( L cos θ ) )", "√( " + g + " / " + fmt(D.h) + " ) = <b>" + fmt(D.omega) + "</b> rad/s");
+  }
+  return eqRow("N cos θ = m g  →  N = m g / cos θ",
+    m + "×" + g + " / cos " + fmt(st.coneTheta, 0) + "° = <b>" + fmt(D.N) + "</b> N", "good") +
+    eqRow("N sin θ = m v² / r = F<sub>c</sub>",
+      fmt(D.N) + " × sin " + fmt(st.coneTheta, 0) + "° = <b>" + fmt(D.N * Math.sin(D.th)) + "</b> N") +
+    eqRow("tan θ = v² / (r g)  →  θ required",
+      "atan( " + fmt(D.v * D.v) + " / (" + fmt(D.r) + "×" + g + ") ) = <b>" + fmt(D.thReq, 1) + "</b>°",
+      D.banked ? "good" : "warn") +
+    eqRow("F<sub>c</sub> = m v² / r",
+      m + "×" + fmt(D.v * D.v) + " / " + fmt(D.r) + " = <b>" + fmt(D.Fc) + "</b> N") +
+    eqRow("T<sub>period</sub> = 2π r / v", "2π × " + fmt(D.r) + " / " + fmt(D.v) + " = <b>" + fmt(D.period) + "</b> s") +
+    eqRow("ω = v / r", fmt(D.v) + " / " + fmt(D.r) + " = <b>" + fmt(D.omega) + "</b> rad/s");
+}
+
+function buildNotes(D) {
+  if (D.kind === "vertical") {
+    return '<ul>' +
+      '<li><b>Critical top speed:</b> gravity alone supplies the centripetal force when <span class="formula">v<sub>min</sub> = √(g·r)</span>. Below this the rope goes slack and the water falls out of the bucket.</li>' +
+      '<li><b>Bottom of the loop:</b> tension is greatest — <span class="formula">T = mv²/r + mg</span> — here the rider feels the heaviest.</li>' +
+      '<li><b>Clothoid (teardrop) loops:</b> a larger bottom radius cuts the peak load, while a smaller top radius lowers <span class="formula">v<sub>min</sub> = √(g·r<sub>top</sub>)</span>. This is exactly why roller coasters use clothoid loops.</li>' +
+      '<li>Energy is conserved: <span class="formula">v² = v<sub>b</sub>² − 2g·h</span>, so speed is lowest at the top and highest at the bottom.</li>' +
+      '</ul>';
+  }
+  if (D.kind === "conical") {
+    return '<ul>' +
+      '<li>The bob never hangs straight down: <span class="formula">T cos θ = mg</span> balances weight while <span class="formula">T sin θ = mv²/r</span> provides the centripetal force.</li>' +
+      '<li>Combining both: <span class="formula">tan θ = v² / (rg)</span> — the faster the orbit, the wider the cone.</li>' +
+      '<li>Period depends only on height: <span class="formula">T = 2π√(L cos θ / g)</span>. A longer string ⇒ a slower orbit.</li>' +
+      '<li>The tension is always <b>greater</b> than the weight, since <span class="formula">T = mg / cos θ</span>.</li>' +
+      '</ul>';
+  }
+  return '<ul>' +
+    '<li>On a frictionless cone the normal force is perpendicular to the wall, so it tilts: <span class="formula">N cos θ = mg</span> upward and <span class="formula">N sin θ = mv²/r</span> inward.</li>' +
+    '<li>The <b>ideal speed</b> for a given bank is <span class="formula">v = √(g r tan θ)</span> — exactly like a banked road.</li>' +
+    '<li>Too fast ⇒ the ball climbs the wall; too slow ⇒ it slides down. Friction is what real funnels add to hold it.</li>' +
+    '<li>Period of the orbit: <span class="formula">T = 2πr / v</span>.</li>' +
+    '</ul>';
+}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+function setFill(input) {
+  const min = parseFloat(input.min), max = parseFloat(input.max);
+  const pct = ((parseFloat(input.value) - min) / (max - min)) * 100;
+  input.style.setProperty("--fill", pct + "%");
+}
+function bindSlider(id, key, valId, digits, after) {
+  const input = el(id);
+  const show = () => {
+    el(valId).textContent = parseFloat(input.value).toFixed(digits);
+    st[key] = parseFloat(input.value);
+    setFill(input);
+    if (after) after();
+    lastSig = "";
+  };
+  input.addEventListener("input", show);
+  input.addEventListener("pointerdown", e => e.stopPropagation());
+  show();
+}
+
+bindSlider("v-m", "m", "v-m-val", 2);
+bindSlider("v-r", "r", "v-r-val", 2, () => { trail.length = 0; });
+bindSlider("v-v", "vB", "v-v-val", 2, () => { trail.length = 0; });
+bindSlider("c-m", "m", "c-m-val", 2);
+bindSlider("c-L", "L", "c-L-val", 2, () => { trail.length = 0; });
+bindSlider("c-t", "thetaDeg", "c-t-val", 0, () => { trail.length = 0; });
+bindSlider("n-m", "m", "n-m-val", 2);
+bindSlider("n-t", "coneTheta", "n-t-val", 0, () => { trail.length = 0; });
+bindSlider("n-r", "coneR", "n-r-val", 2, () => { trail.length = 0; });
+bindSlider("n-v", "coneV", "n-v-val", 2, () => { trail.length = 0; });
+
+/* mode switcher */
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    st.mode = btn.dataset.mode;
+    trail.length = 0; drops.length = 0; lastSig = "";
+    document.querySelectorAll(".s-group").forEach(g => { g.hidden = g.dataset.group !== st.mode; });
+    el("clothoidBtn").style.display = st.mode === "vertical" ? "" : "none";
+    resize();
+  });
+});
+
+/* toggles */
+el("clothoidBtn").addEventListener("click", () => {
+  st.clothoid = !st.clothoid;
+  el("clothoidBtn").classList.toggle("on", st.clothoid);
+  trail.length = 0; lastSig = "";
+});
+el("gBtn").addEventListener("click", () => {
+  st.g = st.g === 9.8 ? 10 : 9.8;
+  el("gBtn").classList.toggle("on", st.g === 10);
+  el("gBtn").lastChild.textContent = st.g === 10 ? "g = 10 m/s²" : "g = 9.8 m/s²";
+  lastSig = "";
+});
+
+/* transport */
+el("playBtn").addEventListener("click", () => {
+  st.playing = !st.playing;
+  el("playLabel").textContent = st.playing ? "Pause" : "Play";
+  el("playIcon").innerHTML = st.playing
+    ? '<rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/>'
+    : '<path d="M7 4.5v15l13-7.5z"/>';
+});
+el("resetBtn").addEventListener("click", () => {
+  st.phi = 0; st.dir = 1; st.phase = 0; st.conePhase = 0;
+  trail.length = 0; drops.length = 0; lastSig = "";
+  st.playing = true; el("playLabel").textContent = "Pause";
+  el("playIcon").innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/>';
+});
+el("sp1").addEventListener("click", () => {
+  st.slow = false; el("sp1").classList.add("on"); el("sp2").classList.remove("on");
+});
+el("sp2").addEventListener("click", () => {
+  st.slow = true; el("sp2").classList.add("on"); el("sp1").classList.remove("on");
+});
+el("labelBtn").addEventListener("click", () => {
+  st.labels = !st.labels;
+  el("labelBtn").classList.toggle("on", st.labels);
+});
+el("trailBtn").addEventListener("click", () => { trail.length = 0; });
+
+/* full screen */
+const fsBtn = el("fsBtn"), fsLabel = el("fsLabel");
+function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+fsBtn.addEventListener("click", async () => {
+  const doc = document, root = doc.documentElement;
+  try {
+    if (!fsElement()) {
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req) {
+        await req.call(root, { navigationUI: "hide" });
+      } else {
+        doc.body.classList.toggle("focusmode");
+        fsLabel.textContent = doc.body.classList.contains("focusmode") ? "Exit Full Screen" : "Full Screen";
+      }
+    } else {
+      const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (exit) await exit.call(doc);
+    }
+    setTimeout(resize, 220);
+  } catch (e) {
+    doc.body.classList.toggle("focusmode");
+    fsLabel.textContent = doc.body.classList.contains("focusmode") ? "Exit Full Screen" : "Full Screen";
+    setTimeout(resize, 220);
+  }
+});
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev =>
+  document.addEventListener(ev, () => {
+    const on = !!fsElement();
+    fsLabel.textContent = on ? "Exit Full Screen" : "Full Screen";
+    fsBtn.classList.toggle("on", on);
+    document.body.classList.toggle("focusmode", on);
+    setTimeout(resize, 220);
+  })
+);
+
+/* ============================================================
+   POINTER SCRUBBING (touch / S-Pen)
+   ============================================================ */
+let dragging = false;
+function scrub(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const D = derive();
+  if (D.kind === "vertical") {
+    const cx = W * 0.5, cy = H * 0.5;
+    st.phi = Math.atan2(x - cx, y - cy);
+    if (st.phi < 0) st.phi += Math.PI * 2;
+    st.dir = 1;
+  } else if (D.kind === "conical") {
+    const S = Math.min(W / 5.2, H / 3.9);
+    const rPix = Math.max(D.r * S, 1), ry = Math.max(rPix * 0.33, 1);
+    const cyc = H * 0.15 + D.h * S;
+    st.phase = Math.atan2((x - W * 0.5) / rPix, (cyc - y) / ry);
+  } else {
+    const apexY = H * 0.9;
+    let R = Math.min(W * 0.4, H * 0.66);
+    R = Math.min(R, (apexY - H * 0.12) * Math.tan(D.th));
+    const s = R / 2.2;
+    const rPix = Math.max(D.r * s, 1), ry = Math.max(rPix * 0.32, 1);
+    const yBall = apexY - (D.r * s) / Math.tan(D.th);
+    st.conePhase = Math.atan2((x - W * 0.5) / rPix, (yBall - y) / ry);
+  }
+}
+canvas.addEventListener("pointerdown", e => {
+  dragging = true;
+  canvas.setPointerCapture(e.pointerId);
+  scrub(e);
+  e.preventDefault();
+});
+canvas.addEventListener("pointermove", e => { if (dragging) { scrub(e); e.preventDefault(); } });
+["pointerup", "pointercancel", "pointerleave"].forEach(ev =>
+  canvas.addEventListener(ev, () => { dragging = false; })
+);
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+/* global touch guards */
+document.addEventListener("touchmove", e => {
+  if (e.target === canvas || (e.target.classList && e.target.classList.contains("stage"))) e.preventDefault();
+}, { passive: false });
+document.addEventListener("gesturestart", e => e.preventDefault());
+document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+resize();
+setTimeout(resize, 60);
+setTimeout(resize, 400);
+
+let lastT = 0;
+function frame(ts) {
+  const dt = Math.min(0.045, (ts - lastT) / 1000 || 0.016);
+  lastT = ts;
+  if (st.playing && !dragging) step(dt * (st.slow ? 0.25 : 1));
+  render();
+  updateUI(derive());
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
